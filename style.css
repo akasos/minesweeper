@@ -12,6 +12,7 @@
 
 body {
   margin: 0;
+  -webkit-text-size-adjust: 100%;
   min-height: 100vh;
   background: var(--bg);
   color: #eee;
@@ -104,6 +105,8 @@ select, button {
   -webkit-user-select: none;
   touch-action: manipulation;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
 }
 
 
@@ -151,10 +154,16 @@ select, button {
 .help { max-width: 480px; margin-top: 8px; color: #bbb; }
 .help summary { cursor: pointer; }
 
-@media (max-width: 700px) {
-  :root { --cell: 24px; }
-}
+/* Cell size (--cell) is set from app.js so the board fits the screen width. */
 @media (max-width: 480px) {
-  :root { --cell: 20px; }
+  main { padding: 8px; }
+  h1 { font-size: 1.5rem; margin: 4px 0 10px; }
+  .counter { font-size: 1.5rem; }
   .cell { border-width: 2px; }
+}
+
+/* Bigger tap targets on touch screens. */
+@media (pointer: coarse) {
+  select, button { min-height: 44px; }
+  #new-game { min-width: 52px; }
 }

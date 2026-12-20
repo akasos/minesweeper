@@ -4,6 +4,9 @@
   var Game = MinesweeperGame.Game;
   var DIFFICULTIES = MinesweeperGame.DIFFICULTIES;
   var LONG_PRESS_MS = 400;
+  var MIN_CELL = 18; // smallest cell that is still tappable; wider boards scroll sideways
+  var MAX_CELL = 34;
+  var BOARD_PADDING = 22; // board padding (8px each side) + border (3px each side)
 
   var boardEl = document.getElementById("board");
   var difficultyEl = document.getElementById("difficulty");
@@ -43,10 +46,22 @@
     }, 250);
   }
 
+  // Pick the largest cell size that lets the whole board fit the screen width.
+  function fitBoard() {
+    if (!game) return;
+    var style = getComputedStyle(document.querySelector("main"));
+    var pagePadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    var avail = document.documentElement.clientWidth - pagePadding - BOARD_PADDING;
+    var size = Math.floor(avail / game.cols);
+    size = Math.max(MIN_CELL, Math.min(MAX_CELL, size));
+    document.documentElement.style.setProperty("--cell", size + "px");
+  }
+
   function newGame() {
     stopTimer();
     var config = DIFFICULTIES[difficultyEl.value];
     game = new Game(config);
+    fitBoard();
     buildBoard();
     timerEl.textContent = pad(0);
     messageEl.textContent = "";
@@ -192,10 +207,10 @@
 
   // Long-press to flag on touch devices.
   boardEl.addEventListener("pointerdown", function (e) {
+    longPressFired = false;
     if (e.pointerType !== "touch") return;
     var pos = cellFromEvent(e);
     if (!pos) return;
-    longPressFired = false;
     clearTimeout(longPressTimer);
     longPressTimer = setTimeout(function () {
       longPressFired = true;
@@ -214,6 +229,8 @@
     flagMode = !flagMode;
     flagModeEl.setAttribute("aria-pressed", String(flagMode));
   });
+  window.addEventListener("resize", fitBoard);
+  window.addEventListener("orientationchange", fitBoard);
   newGameEl.addEventListener("click", newGame);
   difficultyEl.addEventListener("change", newGame);
 
